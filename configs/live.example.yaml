@@ -1,0 +1,47 @@
+# Example of a hand-written config for real models. `python -m finops_router setup` writes one of these for you
+# (it asks each provider which models exist TODAY, tests them with real requests and fills in everything below).
+# Copy to config.yaml (the project folder) to use it, or pass --config configs/live.example.yaml.
+#
+# price_in / price_out are SHADOW prices: USD per 1M tokens that the same tokens would cost on a paid plan. Free tiers
+# bill nothing, so without a price the savings would always read $0. Put your real rate card here.
+#
+# rpm      requests per minute the tier may use (stay below the provider's free-tier limit)
+# logprobs ask the provider for token log-probabilities and use them as a confidence signal (when supported)
+# max_tokens / temperature / extra_body  per-tier overrides, e.g. room for "thinking" models
+cascade: auto          # auto = the verification policy that scored best on YOUR recorded answers
+shortlist_k: 10        # candidate intents shown in each classification prompt (0 = all 77)
+train_sample: 200      # `collect`: questions per tier used to train the router
+test_sample: 150       # `collect`: questions per tier held out for the benchmark
+
+tiers:
+  - name: fast                       # cheapest / quickest model
+    profile: fast
+    provider: openai_compat
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY        # the key lives in .env or your environment, never in this file
+    model: llama-3.1-8b-instant      # model ids change: run `python -m finops_router providers` to check
+    price_in: 0.05
+    price_out: 0.20
+    rpm: 20
+  - name: balanced
+    profile: balanced
+    provider: openai_compat
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: GEMINI_API_KEY
+    model: gemini-flash-lite-latest
+    price_in: 0.10
+    price_out: 0.40
+    rpm: 8
+    max_tokens: 1024                 # Gemini 2.5 models think before answering: leave room
+    extra_body: {reasoning_effort: low}
+  - name: frontier                   # most capable model you can reach
+    profile: frontier
+    provider: openai_compat
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: GEMINI_API_KEY
+    model: gemini-flash-latest
+    price_in: 2.50
+    price_out: 10.00
+    rpm: 8
+    max_tokens: 1024
+    extra_body: {reasoning_effort: low}

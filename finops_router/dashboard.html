@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semantic FinOps Gateway</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f4f2ec; --panel: #fffefb; --ink: #16181a; --mute: #6a6f6c; --line: #dedbd0;
+    --accent: #0d7a6f; --accent-soft: #d5ece8; --warn: #b4540a; --bad: #b3261e; --good: #1b7a3a;
+    --c-cache_exact: #0d7a6f; --c-cache_semantic: #4fb3a6; --c-fast: #6a994e; --c-balanced: #d49a22; --c-frontier: #b3402e;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1210; --panel: #161b18; --ink: #e7ece8; --mute: #8c968f; --line: #272e29;
+      --accent: #38d1bd; --accent-soft: #123b36; --warn: #f0a04b; --bad: #ff7b6e; --good: #66d08a;
+      --c-cache_exact: #38d1bd; --c-cache_semantic: #1f8f82; --c-fast: #8fc46a; --c-balanced: #e5b13a; --c-frontier: #e0664f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 var(--sans); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; margin-bottom: 22px; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+  h1 small { display: block; font-size: 12px; font-weight: 500; color: var(--mute); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font: 12px var(--mono); padding: 3px 9px; border: 1px solid var(--line); border-radius: 99px; color: var(--mute); background: var(--panel); }
+  .chip b { color: var(--ink); font-weight: 600; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .kpi .label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+  .kpi .value { font: 600 26px var(--mono); margin-top: 6px; letter-spacing: -0.02em; }
+  .kpi .sub { font: 12px var(--mono); color: var(--mute); margin-top: 2px; }
+  .kpi.hero { background: var(--accent-soft); border-color: transparent; }
+  .kpi.hero .value { color: var(--accent); }
+  .grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; margin-bottom: 12px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  h2 { margin: 0 0 10px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
+  svg { width: 100%; height: auto; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 12px var(--mono); color: var(--mute); margin-top: 8px; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .bar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; background: var(--line); }
+  .bar div { height: 100%; }
+  form.row, .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  input, select, button { font: 13px var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; }
+  input[type=text], input[type=number] { min-width: 0; }
+  input.grow { flex: 1 1 260px; }
+  button { cursor: pointer; background: var(--accent); color: #fff; border-color: transparent; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { button { color: #04201c; } }
+  button.ghost { background: transparent; color: var(--ink); border-color: var(--line); font-weight: 500; }
+  button:disabled { opacity: 0.55; cursor: progress; }
+  .out { margin-top: 12px; font-size: 13px; }
+  .out .answer { padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--bg); border-radius: 0 6px 6px 0; margin-bottom: 8px; word-break: break-word; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; font: 12px var(--mono); }
+  .kv span:nth-child(odd) { color: var(--mute); }
+  .msg { font: 12px var(--mono); color: var(--mute); margin-top: 8px; min-height: 16px; }
+  .msg.err { color: var(--bad); }
+  table { width: 100%; border-collapse: collapse; font: 12px var(--mono); }
+  th, td { text-align: left; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--mute); font-weight: 500; }
+  td.q { white-space: normal; max-width: 420px; font-family: var(--sans); font-size: 13px; }
+  .tag { padding: 1px 7px; border-radius: 99px; color: #fff; font-size: 11px; }
+  .ok { color: var(--good); } .no { color: var(--bad); }
+  label.inline { display: inline-flex; gap: 6px; align-items: center; color: var(--mute); font-size: 12px; }
+  .note { color: var(--mute); font-size: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><small>CPU-only &middot; $0 to run</small>Semantic FinOps Gateway</h1>
+    <div class="chips" id="chips"></div>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <div class="grid">
+    <div class="card"><h2>Cumulative spend vs. all-frontier baseline</h2><div id="chart"></div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>gateway</span><span><i style="background:var(--mute)"></i>baseline (every request to top tier)</span></div></div>
+    <div class="card"><h2>Who answered</h2><div class="bar" id="mix"></div><div class="legend" id="mixlegend"></div>
+      <div class="note" id="mixnote"></div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Playground</h2>
+      <form class="row" id="pg">
+        <input type="text" class="grow" id="q" value="How do I activate my new card?" aria-label="Message">
+        <button type="submit" id="send">Send</button>
+      </form>
+      <div class="note" id="pgnote">Your message is sent through the gateway to the configured models.</div>
+      <div class="out" id="pgout"></div>
+    </div>
+    <div class="card">
+      <h2>Traffic simulator</h2>
+      <div class="row">
+        <select id="scn"><option value="faq">faq (50% repeats)</option><option value="unique">unique questions</option><option value="heavy">heavy (75% repeats)</option></select>
+        <input type="number" id="n" value="500" min="1" max="20000" style="width:90px" aria-label="Requests">
+        <button id="run">Run</button>
+        <button class="ghost" id="clear">Clear cache</button>
+        <button class="ghost" id="reset">Reset stats</button>
+      </div>
+      <div class="msg" id="simmsg"></div>
+      <h2 style="margin-top:14px">Runtime controls</h2>
+      <div class="row">
+        <label class="inline">router <select id="rmode"></select></label>
+        <label class="inline">cache <select id="cenable"><option value="true">on</option><option value="false">off</option></select></label>
+        <label class="inline">verification <select id="casc"><option value="confidence">confidence</option><option value="agreement">agreement</option><option value="off">off</option></select></label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="inline">similarity <input type="number" id="cthr" step="0.01" min="0.1" max="1.5" style="width:80px"></label>
+        <button class="ghost" id="apply">Apply</button>
+        <label class="inline">quality target <input type="number" id="ret" step="0.01" min="0.5" max="1" value="0.98" style="width:80px"></label>
+        <button class="ghost" id="recal">Recalibrate</button>
+      </div>
+      <div class="row" style="margin-top:8px"><label class="inline">admin token <input type="text" id="tok" placeholder="only if configured" style="width:170px"></label></div>
+      <div class="msg" id="cfgmsg"></div>
+    </div>
+  </div>
+
+  <div class="card"><h2>Recent requests</h2>
+    <div style="overflow-x:auto"><table id="recent"><thead><tr><th>query</th><th>served by</th><th>cache</th><th>cost</th><th>saved</th><th>latency</th><th>correct</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const FALLBACK = ["#7a6fb3", "#b36f9a", "#6f9ab3", "#9ab36f"];
+const colorFor = (name, i) => getComputedStyle(document.documentElement).getPropertyValue("--c-" + name).trim() || FALLBACK[i % FALLBACK.length];
+const usd = (x) => (x >= 1 ? "$" + x.toFixed(2) : "$" + x.toFixed(x >= 0.01 ? 4 : 6));
+const pct = (x) => (x * 100).toFixed(1) + "%";
+const ms = (x) => (x < 10 ? x.toFixed(1) : Math.round(x).toLocaleString()) + " ms";
+let token = "";
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+async function api(path, opts) {
+  opts = opts || {};
+  const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+  if (token) headers["Authorization"] = "Bearer " + token;
+  const r = await fetch(path, Object.assign({}, opts, { headers: headers }));
+  const text = await r.text();
+  let data = null; try { data = JSON.parse(text); } catch (e) { /* not json */ }
+  if (!r.ok) throw new Error((data && data.error && data.error.message) || (r.status + " " + text.slice(0, 120)));
+  return data;
+}
+
+function kpi(label, value, sub, hero) {
+  const d = el("div", "card kpi" + (hero ? " hero" : ""));
+  d.append(el("div", "label", label), el("div", "value", value), el("div", "sub", sub || "\u00a0"));
+  return d;
+}
+
+function renderKpis(s) {
+  const k = $("#kpis"); k.replaceChildren(
+    kpi("Savings", s.cost.savings_pct.toFixed(1) + "%", usd(s.cost.saved_usd) + " saved", true),
+    kpi("Cache hit rate", pct(s.cache.hit_rate), s.cache.exact_hits + " exact / " + s.cache.semantic_hits + " semantic"),
+    kpi("Cost per 1M req", usd(s.cost.actual_per_million_usd), "baseline " + usd(s.cost.baseline_per_million_usd)),
+    kpi("Latency p50", ms(s.latency_ms.p50), "mean " + ms(s.latency_ms.mean)),
+    kpi("Latency p95", ms(s.latency_ms.p95), "p99 " + ms(s.latency_ms.p99)),
+    kpi("Accuracy", s.quality.accuracy === null ? "n/a" : pct(s.quality.accuracy), s.quality.labeled_requests + " labelled requests"),
+    kpi("Requests", s.requests.toLocaleString(), s.errors + " errors, " + s.escalations + " escalations")
+  );
+}
+
+function renderChart(series) {
+  const W = 640, H = 200, P = 34;
+  if (!series.length) { $("#chart").replaceChildren(el("div", "note", "No traffic yet. Send a message or run the simulator.")); return; }
+  const maxY = Math.max.apply(null, series.map((p) => p.baseline)) || 1, maxX = series[series.length - 1].i || 1;
+  const x = (i) => P + (i / maxX) * (W - P - 8), y = (v) => H - 22 - (v / maxY) * (H - 40);
+  const pts = (key) => series.map((p) => x(p.i).toFixed(1) + "," + y(p[key]).toFixed(1)).join(" ");
+  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "Cumulative spend, gateway versus baseline");
+  const add = (tag, attrs, text) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; svg.appendChild(e); };
+  add("line", { x1: P, y1: H - 22, x2: W - 8, y2: H - 22, stroke: "var(--line)" });
+  add("polyline", { points: pts("baseline"), fill: "none", stroke: "var(--mute)", "stroke-width": 2, "stroke-dasharray": "5 4" });
+  add("polyline", { points: pts("actual"), fill: "none", stroke: "var(--accent)", "stroke-width": 2.5 });
+  add("text", { x: P, y: 14, fill: "var(--mute)", "font-size": 11, "font-family": "var(--mono)" }, usd(maxY));
+  add("text", { x: W - 8, y: H - 6, "text-anchor": "end", fill: "var(--mute)", "font-size": 11, "font-family": "var(--mono)" }, maxX.toLocaleString() + " requests");
+  $("#chart").replaceChildren(svg);
+}
+
+function renderMix(served, n) {
+  const names = Object.keys(served).sort((a, b) => served[b] - served[a]);
+  const bar = $("#mix"), leg = $("#mixlegend"); bar.replaceChildren(); leg.replaceChildren();
+  names.forEach((name, i) => {
+    const seg = el("div"); seg.style.width = (100 * served[name] / (n || 1)) + "%"; seg.style.background = colorFor(name, i); seg.title = name + ": " + served[name];
+    bar.appendChild(seg);
+    const item = el("span"); const sw = el("i"); sw.style.background = colorFor(name, i);
+    item.append(sw, name + " " + pct(served[name] / (n || 1))); leg.appendChild(item);
+  });
+  $("#mixnote").textContent = n ? "Cache answers cost nothing; cheaper tiers cost a fraction of the top tier." : "";
+}
+
+function renderRecent(rows) {
+  const tb = $("#recent tbody"); tb.replaceChildren();
+  rows.forEach((r, i) => {
+    const tr = el("tr");
+    tr.append(el("td", "q", r.query));
+    const t = el("td"); const tag = el("span", "tag", r.served_by); tag.style.background = colorFor(r.served_by, i); t.appendChild(tag); tr.appendChild(t);
+    tr.append(el("td", "", r.cache), el("td", "", usd(r.cost_usd)), el("td", "", usd(r.saved_usd)), el("td", "", ms(r.latency_ms)));
+    const c = el("td", r.correct === null ? "" : (r.correct ? "ok" : "no"), r.correct === null ? "-" : (r.correct ? "yes" : "no")); tr.appendChild(c);
+    tb.appendChild(tr);
+  });
+}
+
+function renderConfig(cfg, mode) {
+  const rt = cfg.runtime, chips = $("#chips"); chips.replaceChildren();
+  const chip = (k, v) => { const c = el("span", "chip", k + " "); c.appendChild(el("b", "", v)); chips.appendChild(c); };
+  const demo = mode === "simulation";
+  const modeChip = el("span", "chip"); modeChip.appendChild(el("b", "", demo ? "DEMO: simulated models" : "LIVE: real models"));
+  modeChip.style.borderColor = demo ? "var(--warn)" : "var(--good)"; chips.appendChild(modeChip);
+  if (!demo) cfg.tiers.forEach((t) => chip(t.name, t.model));
+  chip("embedder", cfg.embedder); chip("router", rt.router_mode); chip("verification", rt.cascade_mode);
+  chip("cache threshold", rt.cache_threshold.toFixed(2));
+  $("#run").disabled = !demo;
+  if (!demo && !$("#simmsg").textContent) $("#simmsg").textContent = "The simulator is demo-only (it would spend your free-tier quota). Use: python -m finops_router benchmark";
+  $("#pgnote").textContent = demo ? "Simulated tiers answer banking questions (Banking77 intents). Other prompts still show routing and cost."
+    : "Live mode: this message goes to the real models you configured, so it uses your free-tier quota.";
+  const sel = $("#rmode");
+  if (!sel.options.length) cfg.router_modes.forEach((m) => sel.appendChild(new Option(m, m)));
+  if (document.activeElement !== sel) sel.value = rt.router_mode;
+  if (document.activeElement !== $("#cthr")) $("#cthr").value = rt.cache_threshold;
+  if (document.activeElement !== $("#cenable")) $("#cenable").value = String(rt.cache_enabled);
+  if (document.activeElement !== $("#casc")) $("#casc").value = rt.cascade_mode;
+}
+
+async function refresh() {
+  try {
+    const s = await api("/stats");
+    renderKpis(s); renderChart(s.series); renderMix(s.served_by, s.requests); renderRecent(s.recent); renderConfig(s.config, s.mode);
+  } catch (e) { $("#cfgmsg").textContent = String(e.message); $("#cfgmsg").className = "msg err"; }
+}
+
+function say(id, text, isErr) { const m = $(id); m.textContent = text; m.className = "msg" + (isErr ? " err" : ""); }
+
+$("#tok").addEventListener("input", (e) => { token = e.target.value.trim(); refresh(); });
+
+$("#pg").addEventListener("submit", async (e) => {
+  e.preventDefault(); const btn = $("#send"); btn.disabled = true;
+  try {
+    const body = { model: "auto", messages: [{ role: "system", content: "You are a helpful banking support assistant." }, { role: "user", content: $("#q").value }] };
+    const r = await api("/v1/chat/completions", { method: "POST", body: JSON.stringify(body) });
+    const f = r.x_finops, out = $("#pgout"); out.replaceChildren(el("div", "answer", r.choices[0].message.content));
+    const kv = el("div", "kv");
+    const add = (k, v) => kv.append(el("span", "", k), el("span", "", v));
+    add("served by", f.served_by + (f.route === "cache" ? " (originally " + f.tier + ")" : ""));
+    add("cache", f.cache.status + (f.cache.score !== null ? " (similarity " + f.cache.score.toFixed(3) + ")" : ""));
+    add("cost", usd(f.cost_usd) + " vs " + usd(f.baseline_cost_usd) + " baseline");
+    add("latency", ms(f.latency_ms) + " (gateway overhead " + ms(f.overhead_ms) + ")");
+    if (f.router.reason) add("router", f.router.reason);
+    if (f.escalations || f.failovers) add("escalations / failovers", f.escalations + " / " + f.failovers);
+    out.appendChild(kv); refresh();
+  } catch (err) { $("#pgout").replaceChildren(el("div", "msg err", String(err.message))); }
+  btn.disabled = false;
+});
+
+$("#run").addEventListener("click", async () => {
+  const btn = $("#run"); btn.disabled = true; say("#simmsg", "Running...");
+  try {
+    const r = await api("/admin/simulate", { method: "POST", body: JSON.stringify({ scenario: $("#scn").value, n: parseInt($("#n").value, 10) || 500, seed: Math.floor(Math.random() * 1e6) }) });
+    say("#simmsg", r.requests + " requests: " + r.savings_pct.toFixed(1) + "% saved, hit rate " + pct(r.hit_rate) + ", accuracy " + pct(r.accuracy));
+    refresh();
+  } catch (err) { say("#simmsg", err.message, true); }
+  btn.disabled = false;
+});
+
+$("#clear").addEventListener("click", async () => { try { const r = await api("/admin/cache/clear", { method: "POST" }); say("#simmsg", "Removed " + r.removed + " cache entries"); refresh(); } catch (e) { say("#simmsg", e.message, true); } });
+$("#reset").addEventListener("click", async () => { try { await api("/admin/metrics/reset", { method: "POST" }); say("#simmsg", "Stats reset"); refresh(); } catch (e) { say("#simmsg", e.message, true); } });
+
+$("#apply").addEventListener("click", async () => {
+  try {
+    const mode = $("#casc").value;
+    const patch = { router_mode: $("#rmode").value, cache_enabled: $("#cenable").value === "true", cache_threshold: parseFloat($("#cthr").value), cascade_mode: mode };
+    if (mode === "confidence") patch.escalate_below = "auto";
+    await api("/admin/config", { method: "PATCH", body: JSON.stringify(patch) }); say("#cfgmsg", "Applied"); refresh();
+  } catch (e) { say("#cfgmsg", e.message, true); }
+});
+
+$("#recal").addEventListener("click", async () => {
+  try {
+    const r = await api("/admin/calibrate", { method: "POST", body: JSON.stringify({ target_retention: parseFloat($("#ret").value) }) });
+    say("#cfgmsg", "Recalibrated: expected accuracy " + pct(r.report.expected_accuracy) + " at " + pct(r.report.expected_relative_cost) + " of top-tier cost (router only)"); refresh();
+  } catch (e) { say("#cfgmsg", e.message, true); }
+});
+
+refresh(); setInterval(refresh, 2000);
+</script>
+</body>
+</html>

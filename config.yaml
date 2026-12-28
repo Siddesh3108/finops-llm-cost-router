@@ -1,0 +1,29 @@
+cascade: auto
+shortlist_k: 10
+train_sample: 200
+test_sample: 150
+
+tiers:
+  - name: fast
+    profile: fast
+    provider: openai_compat
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    model: openai/gpt-oss-20b
+    price_in: 0.05
+    price_out: 0.20
+    rpm: 20
+    max_tokens: 1024
+    extra_body: {reasoning_effort: low}
+
+  - name: frontier
+    profile: frontier
+    provider: openai_compat
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: GEMINI_API_KEY
+    model: gemini-flash-lite-latest
+    price_in: 0.30
+    price_out: 1.20
+    rpm: 8
+    max_tokens: 1024
+    extra_body: {reasoning_effort: low}

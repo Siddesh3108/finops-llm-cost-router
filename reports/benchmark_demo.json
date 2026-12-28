@@ -1,0 +1,1886 @@
+[
+  {
+    "meta": {
+      "mode": "demo",
+      "scenario": "unique",
+      "scenario_params": {
+        "p_repeat": 0.0,
+        "p_variant": 0.0,
+        "zipf_s": 0.0
+      },
+      "requests": 3080,
+      "seed": 42,
+      "dataset": "Banking77 (test split used for traffic; train split used for all training)",
+      "tiers": [
+        {
+          "name": "fast",
+          "profile": "fast",
+          "price_in_per_mtok": 0.05,
+          "price_out_per_mtok": 0.2
+        },
+        {
+          "name": "balanced",
+          "profile": "balanced",
+          "price_in_per_mtok": 0.3,
+          "price_out_per_mtok": 1.2
+        },
+        {
+          "name": "frontier",
+          "profile": "frontier",
+          "price_in_per_mtok": 2.5,
+          "price_out_per_mtok": 10.0
+        }
+      ],
+      "stand_in_accuracy_test": {
+        "fast": 0.7038961038961039,
+        "balanced": 0.8220779220779221,
+        "frontier": 0.9103896103896104
+      },
+      "embedder": "tfidf_svd:256:8972da9aad01",
+      "cache_threshold": 0.87,
+      "router": {
+        "frontier_accuracy": 0.8987303808857343,
+        "goal": 0.8807557732680196,
+        "expected_accuracy": 0.882035389383185,
+        "expected_relative_cost": 0.7275056001718003,
+        "shares": {
+          "fast": 0.09017294811556532,
+          "balanced": 0.19994001799460162,
+          "frontier": 0.7098870338898331
+        },
+        "feasible": true,
+        "taus": {
+          "fast": 0.872,
+          "balanced": 0.872
+        },
+        "target_retention": 0.98,
+        "backend": "lightgbm",
+        "model_kinds": {
+          "fast": "gbm",
+          "balanced": "gbm"
+        },
+        "cascade": {
+          "expected_accuracy": 0.8815355393381985,
+          "expected_relative_cost": 0.41688819280141887,
+          "shares": {
+            "fast": 0.29131260621813454,
+            "balanced": 0.35979206238128564,
+            "frontier": 0.3488953314005798
+          },
+          "feasible": true,
+          "goal": 0.8807557732680196,
+          "thresholds": {
+            "fast": 0.375,
+            "balanced": 0.45
+          }
+        },
+        "hybrid": {
+          "expected_accuracy": 0.8819354193741877,
+          "expected_relative_cost": 0.41733250395251803,
+          "expected_latency_ms": 1584.6955913226031,
+          "shares": {
+            "fast": 0.2839148255523343,
+            "balanced": 0.36649005298410475,
+            "frontier": 0.3495951214635609
+          },
+          "feasible": true,
+          "goal": 0.8807557732680196,
+          "start_thresholds": {
+            "fast": 0.5,
+            "balanced": 0.35
+          }
+        }
+      },
+      "gbm_backend": "lightgbm",
+      "note": "DEMO: tier models are simulated stand-ins; costs use the configured shadow prices; latency = measured gateway overhead + modelled tier latency."
+    },
+    "strategies": {
+      "all_frontier": {
+        "requests": 3080,
+        "cost_usd": 4.22462,
+        "cost_per_million_usd": 1371.6298701298701,
+        "hit_rate": 0.0,
+        "exact_hit_rate": 0.0,
+        "semantic_hit_rate": 0.0,
+        "hit_precision": null,
+        "accuracy": 0.9103896103896104,
+        "latency_ms": {
+          "p50": 2245.9794865000003,
+          "p95": 2807.19037110003,
+          "p99": 3165.4393960199964,
+          "mean": 2289.9723724045457
+        },
+        "overhead_ms": {
+          "p50": 1.237658999997393,
+          "p95": 1.6253700999996565,
+          "p99": 2.015125540008001,
+          "mean": 1.921002274675635
+        },
+        "served_by": {
+          "frontier": 1.0,
+          "fast": 0.0,
+          "balanced": 0.0
+        },
+        "escalation_rate": 0.0,
+        "guard_rate": 0.0,
+        "by_kind": {
+          "fresh": {
+            "n": 3080,
+            "hit_rate": 0.0,
+            "accuracy": 0.9103896103896104
+          }
+        },
+        "desc": "Baseline: every request to the top tier",
+        "wall_s": 10.11
+      },
+      "cache_only": {
+        "requests": 3080,
+        "cost_usd": 3.8107925,
+        "cost_per_million_usd": 1237.2702922077922,
+        "hit_rate": 0.0987012987012987,
+        "exact_hit_rate": 0.0,
+        "semantic_hit_rate": 0.0987012987012987,
+        "hit_precision": 0.9473684210526315,
+        "accuracy": 0.9084415584415585,
+        "latency_ms": {
+          "p50": 2215.885466000026,
+          "p95": 2776.8883851499786,
+          "p99": 3142.49355745001,
+          "mean": 2063.051452487014
+        },
+        "overhead_ms": {
+          "p50": 1.4515785000241976,
+          "p95": 1.8629849999797439,
+          "p99": 2.156396919978647,
+          "mean": 1.4257674220789267
+        },
+        "served_by": {
+          "frontier": 0.9012987012987013,
+          "cache_semantic": 0.0987012987012987,
+          "fast": 0.0,
+          "balanced": 0.0
+        },
+        "escalation_rate": 0.0,
+        "guard_rate": 0.0,
+        "by_kind": {
+          "fresh": {
+            "n": 3080,
+            "hit_rate": 0.0987012987012987,
+            "accuracy": 0.9084415584415585
+          }
+        },
+        "desc": "Semantic cache + top tier",
+        "wall_s": 8.27
+      },
+      "router_only": {
+        "requests": 3080,
+        "cost_usd": 3.2406571,
+        "cost_per_million_usd": 1052.161396103896,
+        "hit_rate": 0.0,
+        "exact_hit_rate": 0.0,
+        "semantic_hit_rate": 0.0,
+        "hit_precision": null,
+        "accuracy": 0.8987012987012987,
+        "latency_ms": {
+          "p50": 2144.96989699999,
+          "p95": 2759.4749529500486,
+          "p99": 3125.0867653500395,
+          "mean": 1902.3982985149355
+        },
+        "overhead_ms": {
+          "p50": 1.6274355000120977,
+          "p95": 2.186648200034824,
+          "p99": 2.7770290599841023,
+          "mean": 1.6851004629875088
+        },
+        "served_by": {
+          "balanced": 0.17564935064935064,
+          "frontier": 0.7506493506493507,
+          "fast": 0.0737012987012987
+        },
+        "escalation_rate": 0.0,
+        "guard_rate": 0.0003246753246753247,
+        "by_kind": {
+          "fresh": {
+            "n": 3080,
+            "hit_rate": 0.0,
+            "accuracy": 0.8987012987012987
+          }
+        },
+        "desc": "Learned router, no cache",
+        "wall_s": 9.25
+      },
+      "cascade_only": {
+        "requests": 3080,
+        "cost_usd": 1.597328,
+        "cost_per_million_usd": 518.6129870129871,
+        "hit_rate": 0.0,
+        "exact_hit_rate": 0.0,
+        "semantic_hit_rate": 0.0,
+        "hit_precision": null,
+        "accuracy": 0.8912337662337663,
+        "latency_ms": {
+          "p50": 1196.3187039999866,
+          "p95": 3809.6318435000476,
+          "p99": 4177.412253239946,
+          "mean": 1625.300101489286
+        },
+        "overhead_ms": {
+          "p50": 1.2075734999257293,
+          "p95": 1.6243937999774969,
+          "p99": 1.919865039989759,
+          "mean": 1.2102540866886349
+        },
+        "served_by": {
+          "fast": 0.3409090909090909,
+          "frontier": 0.312012987012987,
+          "balanced": 0.3470779220779221
+        },
+        "escalation_rate": 0.6590909090909091,
+        "guard_rate": 0.0,
+        "by_kind": {
+          "fresh": {
+            "n": 3080,
+            "hit_rate": 0.0,
+            "accuracy": 0.8912337662337663
+          }
+        },
+        "desc": "Cheapest tier first, escalate on low confidence, no cache",
+        "wall_s": 9.11
+      },
+      "gateway_no_cascade": {
+        "requests": 3080,
+        "cost_usd": 2.94111345,
+        "cost_per_million_usd": 954.9069642857143,
+        "hit_rate": 0.0987012987012987,
+        "exact_hit_rate": 0.0,
+        "semantic_hit_rate": 0.0987012987012987,
+        "hit_precision": 0.944078947368421,
+        "accuracy": 0.8977272727272727,
+        "latency_ms": {
+          "p50": 2105.109563500002,
+          "p95": 2726.232052450032,
+          "p99": 3091.870655399984,
+          "mean": 1721.4725298983776
+        },
+        "overhead_ms": {
+          "p50": 1.6191800000058265,
+          "p95": 2.488539199941897,
+          "p99": 3.0356387100107445,
+          "mean": 1.7597279503258896
+        },
+        "served_by": {
+          "balanced": 0.15551948051948053,
+          "frontier": 0.6811688311688312,
+          "fast": 0.0646103896103896,
+          "cache_semantic": 0.0987012987012987
+        },
+        "escalation_rate": 0.0,
+        "guard_rate": 0.0003246753246753247,
+        "by_kind": {
+          "fresh": {
+            "n": 3080,
+            "hit_rate": 0.0987012987012987,
+            "accuracy": 0.8977272727272727
+          }
+        },
+        "desc": "Cache + learned router",
+        "wall_s": 8.91
+      },
+      "gateway": {
+        "requests": 3080,
+        "cost_usd": 1.545565,
+        "cost_per_million_usd": 501.80681818181824,
+        "hit_rate": 0.0987012987012987,
+        "exact_hit_rate": 0.0,
+        "semantic_hit_rate": 0.0987012987012987,
+        "hit_precision": 0.9375,
+        "accuracy": 0.8896103896103896,
+        "latency_ms": {
+          "p50": 1139.703683999933,
+          "p95": 3738.2727748499515,
+          "p99": 4124.821055559968,
+          "mean": 1501.729141435066
+        },
+        "overhead_ms": {
+          "p50": 1.5934985000001234,
+          "p95": 2.352495399927078,
+          "p99": 2.726583169996389,
+          "mean": 1.6882258506502406
+        },
+        "served_by": {
+          "fast": 0.2711038961038961,
+          "frontier": 0.30487012987012985,
+          "balanced": 0.32532467532467535,
+          "cache_semantic": 0.0987012987012987
+        },
+        "escalation_rate": 0.5626623376623376,
+        "guard_rate": 0.01753246753246753,
+        "by_kind": {
+          "fresh": {
+            "n": 3080,
+            "hit_rate": 0.0987012987012987,
+            "accuracy": 0.8896103896103896
+          }
+        },
+        "desc": "Cache + learned router + confidence escalation",
+        "wall_s": 9.66
+      }
+    },
+    "comparison": {
+      "all_frontier": {
+        "cost_per_million_usd": 1371.6298701298701,
+        "savings_pct": 0.0,
+        "hit_rate": 0.0,
+        "p50_ms": 2245.9794865000003,
+        "p95_ms": 2807.19037110003,
+        "mean_ms": 2289.9723724045457,
+        "p95_drop_ms": 0.0,
+        "p95_drop_pct": 0.0,
+        "accuracy": 0.9103896103896104,
+        "retention": 1.0,
+        "accuracy_diff_pp": 0.0,
+        "accuracy_diff_ci95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "cache_only": {
+        "cost_per_million_usd": 1237.2702922077922,
+        "savings_pct": 9.79561475351629,
+        "hit_rate": 0.0987012987012987,
+        "p50_ms": 2215.885466000026,
+        "p95_ms": 2776.8883851499786,
+        "mean_ms": 2063.051452487014,
+        "p95_drop_ms": 30.301985950051403,
+        "p95_drop_pct": 1.0794417885587548,
+        "accuracy": 0.9084415584415585,
+        "retention": 0.9978601997146933,
+        "accuracy_diff_pp": -0.19480519480519481,
+        "accuracy_diff_ci95_pp": [
+          -0.42207792207792205,
+          0.032467532467532464
+        ]
+      },
+      "router_only": {
+        "cost_per_million_usd": 1052.161396103896,
+        "savings_pct": 23.2911575478978,
+        "hit_rate": 0.0,
+        "p50_ms": 2144.96989699999,
+        "p95_ms": 2759.4749529500486,
+        "mean_ms": 1902.3982985149355,
+        "p95_drop_ms": 47.71541814998136,
+        "p95_drop_pct": 1.699757118049805,
+        "accuracy": 0.8987012987012987,
+        "retention": 0.9871611982881597,
+        "accuracy_diff_pp": -1.1688311688311688,
+        "accuracy_diff_ci95_pp": [
+          -1.5909090909090908,
+          -0.8116883116883116
+        ]
+      },
+      "cascade_only": {
+        "cost_per_million_usd": 518.6129870129871,
+        "savings_pct": 62.19001945737131,
+        "hit_rate": 0.0,
+        "p50_ms": 1196.3187039999866,
+        "p95_ms": 3809.6318435000476,
+        "mean_ms": 1625.300101489286,
+        "p95_drop_ms": -1002.4414724000176,
+        "p95_drop_pct": -35.70977881372539,
+        "accuracy": 0.8912337662337663,
+        "retention": 0.9789586305278174,
+        "accuracy_diff_pp": -1.9155844155844155,
+        "accuracy_diff_ci95_pp": [
+          -2.5974025974025974,
+          -1.3636363636363635
+        ]
+      },
+      "gateway_no_cascade": {
+        "cost_per_million_usd": 954.9069642857143,
+        "savings_pct": 30.38158579943284,
+        "hit_rate": 0.0987012987012987,
+        "p50_ms": 2105.109563500002,
+        "p95_ms": 2726.232052450032,
+        "mean_ms": 1721.4725298983776,
+        "p95_drop_ms": 80.95831864999809,
+        "p95_drop_pct": 2.883962537185303,
+        "accuracy": 0.8977272727272727,
+        "retention": 0.9860912981455063,
+        "accuracy_diff_pp": -1.2662337662337664,
+        "accuracy_diff_ci95_pp": [
+          -1.7207792207792207,
+          -0.8766233766233765
+        ]
+      },
+      "gateway": {
+        "cost_per_million_usd": 501.80681818181824,
+        "savings_pct": 63.415289422480605,
+        "hit_rate": 0.0987012987012987,
+        "p50_ms": 1139.703683999933,
+        "p95_ms": 3738.2727748499515,
+        "mean_ms": 1501.729141435066,
+        "p95_drop_ms": -931.0824037499215,
+        "p95_drop_pct": -33.16776850388903,
+        "accuracy": 0.8896103896103896,
+        "retention": 0.9771754636233951,
+        "accuracy_diff_pp": -2.0779220779220777,
+        "accuracy_diff_ci95_pp": [
+          -2.75974025974026,
+          -1.4935064935064934
+        ]
+      }
+    },
+    "cache_sweep": [
+      {
+        "threshold": 0.7,
+        "hit_rate": 0.42857142857142855,
+        "precision": 0.8378787878787879
+      },
+      {
+        "threshold": 0.75,
+        "hit_rate": 0.32272727272727275,
+        "precision": 0.8732394366197183
+      },
+      {
+        "threshold": 0.8,
+        "hit_rate": 0.2237012987012987,
+        "precision": 0.8867924528301887
+      },
+      {
+        "threshold": 0.85,
+        "hit_rate": 0.13246753246753246,
+        "precision": 0.9215686274509803
+      },
+      {
+        "threshold": 0.9,
+        "hit_rate": 0.07207792207792207,
+        "precision": 0.9504504504504504
+      },
+      {
+        "threshold": 0.95,
+        "hit_rate": 0.026298701298701297,
+        "precision": 0.9506172839506173
+      },
+      {
+        "threshold": 0.99,
+        "hit_rate": 0.0025974025974025974,
+        "precision": 1.0
+      }
+    ],
+    "router_sweep": [
+      {
+        "tau": 0.0,
+        "accuracy": 0.7038961038961039,
+        "retention": 0.7731811697574893,
+        "relative_cost": 0.008148148148148146,
+        "shares": {
+          "fast": 1.0,
+          "balanced": 0.0,
+          "frontier": 0.0
+        }
+      },
+      {
+        "tau": 0.5,
+        "accuracy": 0.740909090909091,
+        "retention": 0.8138373751783168,
+        "relative_cost": 0.03554545454545454,
+        "shares": {
+          "fast": 0.8668831168831169,
+          "balanced": 0.11428571428571428,
+          "frontier": 0.01883116883116883
+        }
+      },
+      {
+        "tau": 0.7,
+        "accuracy": 0.8123376623376624,
+        "retention": 0.8922967189728959,
+        "relative_cost": 0.19658513708513708,
+        "shares": {
+          "fast": 0.5055194805194805,
+          "balanced": 0.32987012987012987,
+          "frontier": 0.16461038961038962
+        }
+      },
+      {
+        "tau": 0.8,
+        "accuracy": 0.8753246753246753,
+        "retention": 0.9614835948644792,
+        "relative_cost": 0.4682049062049063,
+        "shares": {
+          "fast": 0.23376623376623376,
+          "balanced": 0.3275974025974026,
+          "frontier": 0.43863636363636366
+        }
+      },
+      {
+        "tau": 0.85,
+        "accuracy": 0.8912337662337663,
+        "retention": 0.9789586305278174,
+        "relative_cost": 0.6750966810966812,
+        "shares": {
+          "fast": 0.11688311688311688,
+          "balanced": 0.22824675324675325,
+          "frontier": 0.6548701298701298
+        }
+      },
+      {
+        "tau": 0.9,
+        "accuracy": 0.9077922077922078,
+        "retention": 0.9971469329529244,
+        "relative_cost": 0.8821123136123138,
+        "shares": {
+          "fast": 0.03344155844155844,
+          "balanced": 0.09253246753246754,
+          "frontier": 0.874025974025974
+        }
+      },
+      {
+        "tau": 0.95,
+        "accuracy": 0.910064935064935,
+        "retention": 0.9996433666191155,
+        "relative_cost": 0.9859050024050027,
+        "shares": {
+          "fast": 0.00551948051948052,
+          "balanced": 0.009415584415584415,
+          "frontier": 0.9850649350649351
+        }
+      },
+      {
+        "tau": 0.99,
+        "accuracy": 0.9103896103896104,
+        "retention": 1.0,
+        "relative_cost": 1.0000000000000002,
+        "shares": {
+          "fast": 0.0,
+          "balanced": 0.0,
+          "frontier": 1.0
+        }
+      },
+      {
+        "tau": 1.01,
+        "accuracy": 0.9103896103896104,
+        "retention": 1.0,
+        "relative_cost": 1.0000000000000002,
+        "shares": {
+          "fast": 0.0,
+          "balanced": 0.0,
+          "frontier": 1.0
+        }
+      }
+    ],
+    "invariants": {
+      "all_requests_answered": true,
+      "cost_matches_metrics_collector": true,
+      "cost_matches_independent_recomputation": true,
+      "baseline_never_uses_cache_or_cheaper_tiers": true,
+      "baseline_cost_equals_baseline_estimate": true,
+      "repeats_always_hit_cache": true,
+      "repeats_of_stored_queries_hit_exact": true,
+      "repeats_checked": 0,
+      "gateway_not_more_expensive_than_baseline": true,
+      "quality_gate_retention_ge": 0.95,
+      "quality_gate_passed": true,
+      "deterministic_replay": true,
+      "all_passed": true
+    }
+  },
+  {
+    "meta": {
+      "mode": "demo",
+      "scenario": "faq",
+      "scenario_params": {
+        "p_repeat": 0.5,
+        "p_variant": 0.5,
+        "zipf_s": 1.0
+      },
+      "requests": 4000,
+      "seed": 42,
+      "dataset": "Banking77 (test split used for traffic; train split used for all training)",
+      "tiers": [
+        {
+          "name": "fast",
+          "profile": "fast",
+          "price_in_per_mtok": 0.05,
+          "price_out_per_mtok": 0.2
+        },
+        {
+          "name": "balanced",
+          "profile": "balanced",
+          "price_in_per_mtok": 0.3,
+          "price_out_per_mtok": 1.2
+        },
+        {
+          "name": "frontier",
+          "profile": "frontier",
+          "price_in_per_mtok": 2.5,
+          "price_out_per_mtok": 10.0
+        }
+      ],
+      "stand_in_accuracy_test": {
+        "fast": 0.7038961038961039,
+        "balanced": 0.8220779220779221,
+        "frontier": 0.9103896103896104
+      },
+      "embedder": "tfidf_svd:256:8972da9aad01",
+      "cache_threshold": 0.87,
+      "router": {
+        "frontier_accuracy": 0.8987303808857343,
+        "goal": 0.8807557732680196,
+        "expected_accuracy": 0.882035389383185,
+        "expected_relative_cost": 0.7275056001718003,
+        "shares": {
+          "fast": 0.09017294811556532,
+          "balanced": 0.19994001799460162,
+          "frontier": 0.7098870338898331
+        },
+        "feasible": true,
+        "taus": {
+          "fast": 0.872,
+          "balanced": 0.872
+        },
+        "target_retention": 0.98,
+        "backend": "lightgbm",
+        "model_kinds": {
+          "fast": "gbm",
+          "balanced": "gbm"
+        },
+        "cascade": {
+          "expected_accuracy": 0.8815355393381985,
+          "expected_relative_cost": 0.41688819280141887,
+          "shares": {
+            "fast": 0.29131260621813454,
+            "balanced": 0.35979206238128564,
+            "frontier": 0.3488953314005798
+          },
+          "feasible": true,
+          "goal": 0.8807557732680196,
+          "thresholds": {
+            "fast": 0.375,
+            "balanced": 0.45
+          }
+        },
+        "hybrid": {
+          "expected_accuracy": 0.8819354193741877,
+          "expected_relative_cost": 0.41733250395251803,
+          "expected_latency_ms": 1584.6955913226031,
+          "shares": {
+            "fast": 0.2839148255523343,
+            "balanced": 0.36649005298410475,
+            "frontier": 0.3495951214635609
+          },
+          "feasible": true,
+          "goal": 0.8807557732680196,
+          "start_thresholds": {
+            "fast": 0.5,
+            "balanced": 0.35
+          }
+        }
+      },
+      "gbm_backend": "lightgbm",
+      "note": "DEMO: tier models are simulated stand-ins; costs use the configured shadow prices; latency = measured gateway overhead + modelled tier latency."
+    },
+    "strategies": {
+      "all_frontier": {
+        "requests": 4000,
+        "cost_usd": 5.49868,
+        "cost_per_million_usd": 1374.67,
+        "hit_rate": 0.0,
+        "exact_hit_rate": 0.0,
+        "semantic_hit_rate": 0.0,
+        "hit_precision": null,
+        "accuracy": 0.88275,
+        "latency_ms": {
+          "p50": 2243.912548500019,
+          "p95": 2781.667202550026,
+          "p99": 3073.716164490053,
+          "mean": 2282.5147743269995
+        },
+        "overhead_ms": {
+          "p50": 1.0432314999775372,
+          "p95": 1.5155808999537612,
+          "p99": 1.7704049800187247,
+          "mean": 1.089306826999831
+        },
+        "served_by": {
+          "frontier": 1.0,
+          "fast": 0.0,
+          "balanced": 0.0
+        },
+        "escalation_rate": 0.0,
+        "guard_rate": 0.0,
+        "by_kind": {
+          "fresh": {
+            "n": 1969,
+            "hit_rate": 0.0,
+            "accuracy": 0.9060436769933977
+          },
+          "repeat": {
+            "n": 1035,
+            "hit_rate": 0.0,
+            "accuracy": 0.8676328502415459
+          },
+          "variant": {
+            "n": 996,
+            "hit_rate": 0.0,
+            "accuracy": 0.8524096385542169
+          }
+        },
+        "desc": "Baseline: every request to the top tier",
+        "wall_s": 9.2
+      },
+      "cache_only": {
+        "requests": 4000,
+        "cost_usd": 2.5917375,
+        "cost_per_million_usd": 647.9343749999999,
+        "hit_rate": 0.5275,
+        "exact_hit_rate": 0.2975,
+        "semantic_hit_rate": 0.23,
+        "hit_precision": 0.8682464454976303,
+        "accuracy": 0.884,
+        "latency_ms": {
+          "p50": 1.574143499993852,
+          "p95": 2621.449172250039,
+          "p99": 2967.543398469977,
+          "mean": 1078.2298220624998
+        },
+        "overhead_ms": {
+          "p50": 1.06319599998983,
+          "p95": 1.6777830499904653,
+          "p99": 2.020588870027494,
+          "mean": 1.1383095624999415
+        },
+        "served_by": {
+          "frontier": 0.4725,
+          "cache_exact": 0.2975,
+          "cache_semantic": 0.23,
+          "fast": 0.0,
+          "balanced": 0.0
+        },
+        "escalation_rate": 0.0,
+        "guard_rate": 0.0,
+        "by_kind": {
+          "fresh": {
+            "n": 1969,
+            "hit_rate": 0.06500761808024377,
+            "accuracy": 0.9060436769933977
+          },
+          "repeat": {
+            "n": 1035,
+            "hit_rate": 1.0,
+            "accuracy": 0.8695652173913043
+          },
+          "variant": {
+            "n": 996,
+            "hit_rate": 0.9508032128514057,
+            "accuracy": 0.8554216867469879
+          }
+        },
+        "desc": "Semantic cache + top tier",
+        "wall_s": 6.91
+      },
+      "router_only": {
+        "requests": 4000,
+        "cost_usd": 4.2632476,
+        "cost_per_million_usd": 1065.8119,
+        "hit_rate": 0.0,
+        "exact_hit_rate": 0.0,
+        "semantic_hit_rate": 0.0,
+        "hit_precision": null,
+        "accuracy": 0.86975,
+        "latency_ms": {
+          "p50": 2155.3575165000393,
+          "p95": 2744.113629450004,
+          "p99": 3043.1447405700305,
+          "mean": 1907.8501142989992
+        },
+        "overhead_ms": {
+          "p50": 1.3400795000109156,
+          "p95": 2.0814057500246004,
+          "p99": 2.467251289967294,
+          "mean": 1.4729392989991512
+        },
+        "served_by": {
+          "frontier": 0.7595,
+          "balanced": 0.16775,
+          "fast": 0.07275
+        },
+        "escalation_rate": 0.0,
+        "guard_rate": 0.0,
+        "by_kind": {
+          "fresh": {
+            "n": 1969,
+            "hit_rate": 0.0,
+            "accuracy": 0.8933468765871001
+          },
+          "repeat": {
+            "n": 1035,
+            "hit_rate": 0.0,
+            "accuracy": 0.8531400966183574
+          },
+          "variant": {
+            "n": 996,
+            "hit_rate": 0.0,
+            "accuracy": 0.8403614457831325
+          }
+        },
+        "desc": "Learned router, no cache",
+        "wall_s": 10.61
+      },
+      "cascade_only": {
+        "requests": 4000,
+        "cost_usd": 2.1480259,
+        "cost_per_million_usd": 537.006475,
+        "hit_rate": 0.0,
+        "exact_hit_rate": 0.0,
+        "semantic_hit_rate": 0.0,
+        "hit_precision": null,
+        "accuracy": 0.86375,
+        "latency_ms": {
+          "p50": 1187.68666149996,
+          "p95": 3799.333216549921,
+          "p99": 4157.758662409967,
+          "mean": 1634.8238594272502
+        },
+        "overhead_ms": {
+          "p50": 0.9814625000217347,
+          "p95": 1.6076212000029952,
+          "p99": 1.9838847300076154,
+          "mean": 1.0905944272502381
+        },
+        "served_by": {
+          "fast": 0.3535,
+          "frontier": 0.32625,
+          "balanced": 0.32025
+        },
+        "escalation_rate": 0.6465,
+        "guard_rate": 0.0,
+        "by_kind": {
+          "fresh": {
+            "n": 1969,
+            "hit_rate": 0.0,
+            "accuracy": 0.8847130523108176
+          },
+          "repeat": {
+            "n": 1035,
+            "hit_rate": 0.0,
+            "accuracy": 0.8454106280193237
+          },
+          "variant": {
+            "n": 996,
+            "hit_rate": 0.0,
+            "accuracy": 0.8413654618473896
+          }
+        },
+        "desc": "Cheapest tier first, escalate on low confidence, no cache",
+        "wall_s": 10.73
+      },
+      "gateway_no_cascade": {
+        "requests": 4000,
+        "cost_usd": 1.9663167,
+        "cost_per_million_usd": 491.57917499999996,
+        "hit_rate": 0.5275,
+        "exact_hit_rate": 0.2975,
+        "semantic_hit_rate": 0.23,
+        "hit_precision": 0.8535545023696682,
+        "accuracy": 0.87,
+        "latency_ms": {
+          "p50": 1.7887154999982613,
+          "p95": 2560.537735899957,
+          "p99": 2935.5190216300316,
+          "mean": 889.2322794305003
+        },
+        "overhead_ms": {
+          "p50": 1.50016799997843,
+          "p95": 2.454539549992773,
+          "p99": 2.78106717999833,
+          "mean": 1.5583869305001914
+        },
+        "served_by": {
+          "frontier": 0.3505,
+          "cache_exact": 0.2975,
+          "cache_semantic": 0.23,
+          "balanced": 0.08575,
+          "fast": 0.03625
+        },
+        "escalation_rate": 0.0,
+        "guard_rate": 0.0,
+        "by_kind": {
+          "fresh": {
+            "n": 1969,
+            "hit_rate": 0.06500761808024377,
+            "accuracy": 0.8938547486033519
+          },
+          "repeat": {
+            "n": 1035,
+            "hit_rate": 1.0,
+            "accuracy": 0.855072463768116
+          },
+          "variant": {
+            "n": 996,
+            "hit_rate": 0.9508032128514057,
+            "accuracy": 0.8383534136546185
+          }
+        },
+        "desc": "Cache + learned router",
+        "wall_s": 8.83
+      },
+      "gateway": {
+        "requests": 4000,
+        "cost_usd": 1.03868275,
+        "cost_per_million_usd": 259.6706875,
+        "hit_rate": 0.5275,
+        "exact_hit_rate": 0.2975,
+        "semantic_hit_rate": 0.23,
+        "hit_precision": 0.85260663507109,
+        "accuracy": 0.86525,
+        "latency_ms": {
+          "p50": 1.7194295000138027,
+          "p95": 3563.072047249999,
+          "p99": 3932.997404510028,
+          "mean": 779.6198539955004
+        },
+        "overhead_ms": {
+          "p50": 1.529016499972613,
+          "p95": 2.377651349968345,
+          "p99": 2.7458127699549086,
+          "mean": 1.6485489955002917
+        },
+        "served_by": {
+          "fast": 0.147,
+          "cache_exact": 0.2975,
+          "frontier": 0.158,
+          "cache_semantic": 0.23,
+          "balanced": 0.1675
+        },
+        "escalation_rate": 0.29225,
+        "guard_rate": 0.01025,
+        "by_kind": {
+          "fresh": {
+            "n": 1969,
+            "hit_rate": 0.06500761808024377,
+            "accuracy": 0.8847130523108176
+          },
+          "repeat": {
+            "n": 1035,
+            "hit_rate": 1.0,
+            "accuracy": 0.851207729468599
+          },
+          "variant": {
+            "n": 996,
+            "hit_rate": 0.9508032128514057,
+            "accuracy": 0.8413654618473896
+          }
+        },
+        "desc": "Cache + learned router + confidence escalation",
+        "wall_s": 10.27
+      }
+    },
+    "comparison": {
+      "all_frontier": {
+        "cost_per_million_usd": 1374.67,
+        "savings_pct": 0.0,
+        "hit_rate": 0.0,
+        "p50_ms": 2243.912548500019,
+        "p95_ms": 2781.667202550026,
+        "mean_ms": 2282.5147743269995,
+        "p95_drop_ms": 0.0,
+        "p95_drop_pct": 0.0,
+        "accuracy": 0.88275,
+        "retention": 1.0,
+        "accuracy_diff_pp": 0.0,
+        "accuracy_diff_ci95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "cache_only": {
+        "cost_per_million_usd": 647.9343749999999,
+        "savings_pct": 52.86618788509243,
+        "hit_rate": 0.5275,
+        "p50_ms": 1.574143499993852,
+        "p95_ms": 2621.449172250039,
+        "mean_ms": 1078.2298220624998,
+        "p95_drop_ms": 160.21803029998728,
+        "p95_drop_pct": 5.759784281639124,
+        "accuracy": 0.884,
+        "retention": 1.0014160294534127,
+        "accuracy_diff_pp": 0.125,
+        "accuracy_diff_ci95_pp": [
+          -0.125,
+          0.4
+        ]
+      },
+      "router_only": {
+        "cost_per_million_usd": 1065.8119,
+        "savings_pct": 22.467799544617996,
+        "hit_rate": 0.0,
+        "p50_ms": 2155.3575165000393,
+        "p95_ms": 2744.113629450004,
+        "mean_ms": 1907.8501142989992,
+        "p95_drop_ms": 37.55357310002228,
+        "p95_drop_pct": 1.3500383175095831,
+        "accuracy": 0.86975,
+        "retention": 0.9852732936845087,
+        "accuracy_diff_pp": -1.3,
+        "accuracy_diff_ci95_pp": [
+          -1.6500000000000001,
+          -0.9493750000000005
+        ]
+      },
+      "cascade_only": {
+        "cost_per_million_usd": 537.006475,
+        "savings_pct": 60.93560818232739,
+        "hit_rate": 0.0,
+        "p50_ms": 1187.68666149996,
+        "p95_ms": 3799.333216549921,
+        "mean_ms": 1634.8238594272502,
+        "p95_drop_ms": -1017.6660139998949,
+        "p95_drop_pct": -36.584750795025876,
+        "accuracy": 0.86375,
+        "retention": 0.978476352308128,
+        "accuracy_diff_pp": -1.9,
+        "accuracy_diff_ci95_pp": [
+          -2.375,
+          -1.425
+        ]
+      },
+      "gateway_no_cascade": {
+        "cost_per_million_usd": 491.57917499999996,
+        "savings_pct": 64.24020492190854,
+        "hit_rate": 0.5275,
+        "p50_ms": 1.7887154999982613,
+        "p95_ms": 2560.537735899957,
+        "mean_ms": 889.2322794305003,
+        "p95_drop_ms": 221.12946665006893,
+        "p95_drop_pct": 7.949529923901533,
+        "accuracy": 0.87,
+        "retention": 0.9855564995751911,
+        "accuracy_diff_pp": -1.275,
+        "accuracy_diff_ci95_pp": [
+          -1.7500000000000002,
+          -0.8250000000000001
+        ]
+      },
+      "gateway": {
+        "cost_per_million_usd": 259.6706875,
+        "savings_pct": 81.11032556904566,
+        "hit_rate": 0.5275,
+        "p50_ms": 1.7194295000138027,
+        "p95_ms": 3563.072047249999,
+        "mean_ms": 779.6198539955004,
+        "p95_drop_ms": -781.4048446999727,
+        "p95_drop_pct": -28.09124125213969,
+        "accuracy": 0.86525,
+        "retention": 0.9801755876522231,
+        "accuracy_diff_pp": -1.7500000000000002,
+        "accuracy_diff_ci95_pp": [
+          -2.275,
+          -1.225
+        ]
+      }
+    },
+    "cache_sweep": [
+      {
+        "threshold": 0.7,
+        "hit_rate": 0.678,
+        "precision": 0.9642330383480826
+      },
+      {
+        "threshold": 0.75,
+        "hit_rate": 0.63025,
+        "precision": 0.9809599365331217
+      },
+      {
+        "threshold": 0.8,
+        "hit_rate": 0.59,
+        "precision": 0.9872881355932204
+      },
+      {
+        "threshold": 0.85,
+        "hit_rate": 0.55,
+        "precision": 0.9936363636363637
+      },
+      {
+        "threshold": 0.9,
+        "hit_rate": 0.5145,
+        "precision": 0.9975704567541303
+      },
+      {
+        "threshold": 0.95,
+        "hit_rate": 0.47175,
+        "precision": 0.9989401165871754
+      },
+      {
+        "threshold": 0.99,
+        "hit_rate": 0.40175,
+        "precision": 1.0
+      }
+    ],
+    "router_sweep": [
+      {
+        "tau": 0.0,
+        "accuracy": 0.7038961038961039,
+        "retention": 0.7731811697574893,
+        "relative_cost": 0.008148148148148146,
+        "shares": {
+          "fast": 1.0,
+          "balanced": 0.0,
+          "frontier": 0.0
+        }
+      },
+      {
+        "tau": 0.5,
+        "accuracy": 0.740909090909091,
+        "retention": 0.8138373751783168,
+        "relative_cost": 0.03554545454545454,
+        "shares": {
+          "fast": 0.8668831168831169,
+          "balanced": 0.11428571428571428,
+          "frontier": 0.01883116883116883
+        }
+      },
+      {
+        "tau": 0.7,
+        "accuracy": 0.8123376623376624,
+        "retention": 0.8922967189728959,
+        "relative_cost": 0.19658513708513708,
+        "shares": {
+          "fast": 0.5055194805194805,
+          "balanced": 0.32987012987012987,
+          "frontier": 0.16461038961038962
+        }
+      },
+      {
+        "tau": 0.8,
+        "accuracy": 0.8753246753246753,
+        "retention": 0.9614835948644792,
+        "relative_cost": 0.4682049062049063,
+        "shares": {
+          "fast": 0.23376623376623376,
+          "balanced": 0.3275974025974026,
+          "frontier": 0.43863636363636366
+        }
+      },
+      {
+        "tau": 0.85,
+        "accuracy": 0.8912337662337663,
+        "retention": 0.9789586305278174,
+        "relative_cost": 0.6750966810966812,
+        "shares": {
+          "fast": 0.11688311688311688,
+          "balanced": 0.22824675324675325,
+          "frontier": 0.6548701298701298
+        }
+      },
+      {
+        "tau": 0.9,
+        "accuracy": 0.9077922077922078,
+        "retention": 0.9971469329529244,
+        "relative_cost": 0.8821123136123138,
+        "shares": {
+          "fast": 0.03344155844155844,
+          "balanced": 0.09253246753246754,
+          "frontier": 0.874025974025974
+        }
+      },
+      {
+        "tau": 0.95,
+        "accuracy": 0.910064935064935,
+        "retention": 0.9996433666191155,
+        "relative_cost": 0.9859050024050027,
+        "shares": {
+          "fast": 0.00551948051948052,
+          "balanced": 0.009415584415584415,
+          "frontier": 0.9850649350649351
+        }
+      },
+      {
+        "tau": 0.99,
+        "accuracy": 0.9103896103896104,
+        "retention": 1.0,
+        "relative_cost": 1.0000000000000002,
+        "shares": {
+          "fast": 0.0,
+          "balanced": 0.0,
+          "frontier": 1.0
+        }
+      },
+      {
+        "tau": 1.01,
+        "accuracy": 0.9103896103896104,
+        "retention": 1.0,
+        "relative_cost": 1.0000000000000002,
+        "shares": {
+          "fast": 0.0,
+          "balanced": 0.0,
+          "frontier": 1.0
+        }
+      }
+    ],
+    "invariants": {
+      "all_requests_answered": true,
+      "cost_matches_metrics_collector": true,
+      "cost_matches_independent_recomputation": true,
+      "baseline_never_uses_cache_or_cheaper_tiers": true,
+      "baseline_cost_equals_baseline_estimate": true,
+      "repeats_always_hit_cache": true,
+      "repeats_of_stored_queries_hit_exact": true,
+      "repeats_checked": 1035,
+      "gateway_not_more_expensive_than_baseline": true,
+      "quality_gate_retention_ge": 0.95,
+      "quality_gate_passed": true,
+      "deterministic_replay": true,
+      "all_passed": true
+    }
+  },
+  {
+    "meta": {
+      "mode": "demo",
+      "scenario": "heavy",
+      "scenario_params": {
+        "p_repeat": 0.75,
+        "p_variant": 0.5,
+        "zipf_s": 1.2
+      },
+      "requests": 4000,
+      "seed": 42,
+      "dataset": "Banking77 (test split used for traffic; train split used for all training)",
+      "tiers": [
+        {
+          "name": "fast",
+          "profile": "fast",
+          "price_in_per_mtok": 0.05,
+          "price_out_per_mtok": 0.2
+        },
+        {
+          "name": "balanced",
+          "profile": "balanced",
+          "price_in_per_mtok": 0.3,
+          "price_out_per_mtok": 1.2
+        },
+        {
+          "name": "frontier",
+          "profile": "frontier",
+          "price_in_per_mtok": 2.5,
+          "price_out_per_mtok": 10.0
+        }
+      ],
+      "stand_in_accuracy_test": {
+        "fast": 0.7038961038961039,
+        "balanced": 0.8220779220779221,
+        "frontier": 0.9103896103896104
+      },
+      "embedder": "tfidf_svd:256:8972da9aad01",
+      "cache_threshold": 0.87,
+      "router": {
+        "frontier_accuracy": 0.8987303808857343,
+        "goal": 0.8807557732680196,
+        "expected_accuracy": 0.882035389383185,
+        "expected_relative_cost": 0.7275056001718003,
+        "shares": {
+          "fast": 0.09017294811556532,
+          "balanced": 0.19994001799460162,
+          "frontier": 0.7098870338898331
+        },
+        "feasible": true,
+        "taus": {
+          "fast": 0.872,
+          "balanced": 0.872
+        },
+        "target_retention": 0.98,
+        "backend": "lightgbm",
+        "model_kinds": {
+          "fast": "gbm",
+          "balanced": "gbm"
+        },
+        "cascade": {
+          "expected_accuracy": 0.8815355393381985,
+          "expected_relative_cost": 0.41688819280141887,
+          "shares": {
+            "fast": 0.29131260621813454,
+            "balanced": 0.35979206238128564,
+            "frontier": 0.3488953314005798
+          },
+          "feasible": true,
+          "goal": 0.8807557732680196,
+          "thresholds": {
+            "fast": 0.375,
+            "balanced": 0.45
+          }
+        },
+        "hybrid": {
+          "expected_accuracy": 0.8819354193741877,
+          "expected_relative_cost": 0.41733250395251803,
+          "expected_latency_ms": 1584.6955913226031,
+          "shares": {
+            "fast": 0.2839148255523343,
+            "balanced": 0.36649005298410475,
+            "frontier": 0.3495951214635609
+          },
+          "feasible": true,
+          "goal": 0.8807557732680196,
+          "start_thresholds": {
+            "fast": 0.5,
+            "balanced": 0.35
+          }
+        }
+      },
+      "gbm_backend": "lightgbm",
+      "note": "DEMO: tier models are simulated stand-ins; costs use the configured shadow prices; latency = measured gateway overhead + modelled tier latency."
+    },
+    "strategies": {
+      "all_frontier": {
+        "requests": 4000,
+        "cost_usd": 5.468125,
+        "cost_per_million_usd": 1367.03125,
+        "hit_rate": 0.0,
+        "exact_hit_rate": 0.0,
+        "semantic_hit_rate": 0.0,
+        "hit_precision": null,
+        "accuracy": 0.93175,
+        "latency_ms": {
+          "p50": 2205.597118000006,
+          "p95": 2759.5658172999415,
+          "p99": 3016.735994259966,
+          "mean": 2250.33061718425
+        },
+        "overhead_ms": {
+          "p50": 1.1455274999718768,
+          "p95": 1.5923931500424258,
+          "p99": 1.8653357800201302,
+          "mean": 1.1621571842499774
+        },
+        "served_by": {
+          "frontier": 1.0,
+          "fast": 0.0,
+          "balanced": 0.0
+        },
+        "escalation_rate": 0.0,
+        "guard_rate": 0.0,
+        "by_kind": {
+          "fresh": {
+            "n": 1009,
+            "hit_rate": 0.0,
+            "accuracy": 0.8979187314172448
+          },
+          "repeat": {
+            "n": 1494,
+            "hit_rate": 0.0,
+            "accuracy": 0.9524765729585006
+          },
+          "variant": {
+            "n": 1497,
+            "hit_rate": 0.0,
+            "accuracy": 0.9338677354709419
+          }
+        },
+        "desc": "Baseline: every request to the top tier",
+        "wall_s": 9.82
+      },
+      "cache_only": {
+        "requests": 4000,
+        "cost_usd": 1.364965,
+        "cost_per_million_usd": 341.24125,
+        "hit_rate": 0.75125,
+        "exact_hit_rate": 0.44025,
+        "semantic_hit_rate": 0.311,
+        "hit_precision": 0.9507487520798669,
+        "accuracy": 0.93675,
+        "latency_ms": {
+          "p50": 1.3518734999991011,
+          "p95": 2472.085985650063,
+          "p99": 2823.1930903100615,
+          "mean": 568.9745467602509
+        },
+        "overhead_ms": {
+          "p50": 1.2658625000199208,
+          "p95": 1.6736032499807152,
+          "p99": 1.94429821997005,
+          "mean": 1.236221760250871
+        },
+        "served_by": {
+          "frontier": 0.24875,
+          "cache_exact": 0.44025,
+          "cache_semantic": 0.311,
+          "fast": 0.0,
+          "balanced": 0.0
+        },
+        "escalation_rate": 0.0,
+        "guard_rate": 0.0,
+        "by_kind": {
+          "fresh": {
+            "n": 1009,
+            "hit_rate": 0.05450941526263627,
+            "accuracy": 0.8999008919722498
+          },
+          "repeat": {
+            "n": 1494,
+            "hit_rate": 1.0,
+            "accuracy": 0.9524765729585006
+          },
+          "variant": {
+            "n": 1497,
+            "hit_rate": 0.9726118904475618,
+            "accuracy": 0.9458917835671342
+          }
+        },
+        "desc": "Semantic cache + top tier",
+        "wall_s": 6.47
+      },
+      "router_only": {
+        "requests": 4000,
+        "cost_usd": 4.3348088,
+        "cost_per_million_usd": 1083.7022,
+        "hit_rate": 0.0,
+        "exact_hit_rate": 0.0,
+        "semantic_hit_rate": 0.0,
+        "hit_precision": null,
+        "accuracy": 0.9245,
+        "latency_ms": {
+          "p50": 2104.355558999974,
+          "p95": 2716.997552099989,
+          "p99": 2981.383437779986,
+          "mean": 1918.1353928324995
+        },
+        "overhead_ms": {
+          "p50": 1.8805444999827614,
+          "p95": 2.2181039500026145,
+          "p99": 2.5585853100193385,
+          "mean": 1.8425378324996586
+        },
+        "served_by": {
+          "frontier": 0.77725,
+          "balanced": 0.17675,
+          "fast": 0.046
+        },
+        "escalation_rate": 0.0,
+        "guard_rate": 0.0,
+        "by_kind": {
+          "fresh": {
+            "n": 1009,
+            "hit_rate": 0.0,
+            "accuracy": 0.8850346878097126
+          },
+          "repeat": {
+            "n": 1494,
+            "hit_rate": 0.0,
+            "accuracy": 0.9457831325301205
+          },
+          "variant": {
+            "n": 1497,
+            "hit_rate": 0.0,
+            "accuracy": 0.9298597194388778
+          }
+        },
+        "desc": "Learned router, no cache",
+        "wall_s": 13.25
+      },
+      "cascade_only": {
+        "requests": 4000,
+        "cost_usd": 1.8509465999999999,
+        "cost_per_million_usd": 462.73664999999994,
+        "hit_rate": 0.0,
+        "exact_hit_rate": 0.0,
+        "semantic_hit_rate": 0.0,
+        "hit_precision": null,
+        "accuracy": 0.917,
+        "latency_ms": {
+          "p50": 1119.8885150000397,
+          "p95": 3751.0120356500147,
+          "p99": 4081.80129444997,
+          "mean": 1465.4569560157502
+        },
+        "overhead_ms": {
+          "p50": 1.3103574999320244,
+          "p95": 1.651293549929278,
+          "p99": 1.8354561700471095,
+          "mean": 1.2192810157500844
+        },
+        "served_by": {
+          "fast": 0.44075,
+          "frontier": 0.28125,
+          "balanced": 0.278
+        },
+        "escalation_rate": 0.55925,
+        "guard_rate": 0.0,
+        "by_kind": {
+          "fresh": {
+            "n": 1009,
+            "hit_rate": 0.0,
+            "accuracy": 0.8800792864222002
+          },
+          "repeat": {
+            "n": 1494,
+            "hit_rate": 0.0,
+            "accuracy": 0.9384203480589023
+          },
+          "variant": {
+            "n": 1497,
+            "hit_rate": 0.0,
+            "accuracy": 0.9205076820307281
+          }
+        },
+        "desc": "Cheapest tier first, escalate on low confidence, no cache",
+        "wall_s": 11.53
+      },
+      "gateway_no_cascade": {
+        "requests": 4000,
+        "cost_usd": 1.0385074,
+        "cost_per_million_usd": 259.62685,
+        "hit_rate": 0.75125,
+        "exact_hit_rate": 0.44025,
+        "semantic_hit_rate": 0.311,
+        "hit_precision": 0.9447587354409318,
+        "accuracy": 0.92925,
+        "latency_ms": {
+          "p50": 0.8892539999862947,
+          "p95": 2413.462050600006,
+          "p99": 2763.592790889969,
+          "mean": 469.9052853549998
+        },
+        "overhead_ms": {
+          "p50": 0.8892539999862947,
+          "p95": 1.4806696999897893,
+          "p99": 1.6990756499762938,
+          "mean": 1.0018528549998251
+        },
+        "served_by": {
+          "frontier": 0.185,
+          "cache_exact": 0.44025,
+          "cache_semantic": 0.311,
+          "balanced": 0.045,
+          "fast": 0.01875
+        },
+        "escalation_rate": 0.0,
+        "guard_rate": 0.0,
+        "by_kind": {
+          "fresh": {
+            "n": 1009,
+            "hit_rate": 0.05450941526263627,
+            "accuracy": 0.88800792864222
+          },
+          "repeat": {
+            "n": 1494,
+            "hit_rate": 1.0,
+            "accuracy": 0.9457831325301205
+          },
+          "variant": {
+            "n": 1497,
+            "hit_rate": 0.9726118904475618,
+            "accuracy": 0.9405477621910487
+          }
+        },
+        "desc": "Cache + learned router",
+        "wall_s": 5.14
+      },
+      "gateway": {
+        "requests": 4000,
+        "cost_usd": 0.56517855,
+        "cost_per_million_usd": 141.2946375,
+        "hit_rate": 0.75125,
+        "exact_hit_rate": 0.44025,
+        "semantic_hit_rate": 0.311,
+        "hit_precision": 0.9391014975041597,
+        "accuracy": 0.92375,
+        "latency_ms": {
+          "p50": 1.3398584999890772,
+          "p95": 3340.631812449939,
+          "p99": 3818.3144238000723,
+          "mean": 422.16850266674925
+        },
+        "overhead_ms": {
+          "p50": 1.3259194999761803,
+          "p95": 2.341268500052251,
+          "p99": 2.771232639993285,
+          "mean": 1.3740226667492406
+        },
+        "served_by": {
+          "fast": 0.07225,
+          "cache_exact": 0.44025,
+          "cache_semantic": 0.311,
+          "frontier": 0.086,
+          "balanced": 0.0905
+        },
+        "escalation_rate": 0.157,
+        "guard_rate": 0.0055,
+        "by_kind": {
+          "fresh": {
+            "n": 1009,
+            "hit_rate": 0.05450941526263627,
+            "accuracy": 0.8840436075322101
+          },
+          "repeat": {
+            "n": 1494,
+            "hit_rate": 1.0,
+            "accuracy": 0.9424364123159303
+          },
+          "variant": {
+            "n": 1497,
+            "hit_rate": 0.9726118904475618,
+            "accuracy": 0.9318637274549099
+          }
+        },
+        "desc": "Cache + learned router + confidence escalation",
+        "wall_s": 7.49
+      }
+    },
+    "comparison": {
+      "all_frontier": {
+        "cost_per_million_usd": 1367.03125,
+        "savings_pct": 0.0,
+        "hit_rate": 0.0,
+        "p50_ms": 2205.597118000006,
+        "p95_ms": 2759.5658172999415,
+        "mean_ms": 2250.33061718425,
+        "p95_drop_ms": 0.0,
+        "p95_drop_pct": 0.0,
+        "accuracy": 0.93175,
+        "retention": 1.0,
+        "accuracy_diff_pp": 0.0,
+        "accuracy_diff_ci95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "cache_only": {
+        "cost_per_million_usd": 341.24125,
+        "savings_pct": 75.03778717567722,
+        "hit_rate": 0.75125,
+        "p50_ms": 1.3518734999991011,
+        "p95_ms": 2472.085985650063,
+        "mean_ms": 568.9745467602509,
+        "p95_drop_ms": 287.47983164987863,
+        "p95_drop_pct": 10.417574744825586,
+        "accuracy": 0.93675,
+        "retention": 1.0053662463107056,
+        "accuracy_diff_pp": 0.5,
+        "accuracy_diff_ci95_pp": [
+          0.27499999999999997,
+          0.775
+        ]
+      },
+      "router_only": {
+        "cost_per_million_usd": 1083.7022,
+        "savings_pct": 20.72586489884557,
+        "hit_rate": 0.0,
+        "p50_ms": 2104.355558999974,
+        "p95_ms": 2716.997552099989,
+        "mean_ms": 1918.1353928324995,
+        "p95_drop_ms": 42.56826519995229,
+        "p95_drop_pct": 1.5425711151039967,
+        "accuracy": 0.9245,
+        "retention": 0.9922189428494768,
+        "accuracy_diff_pp": -0.7250000000000001,
+        "accuracy_diff_ci95_pp": [
+          -1.0,
+          -0.44999999999999996
+        ]
+      },
+      "cascade_only": {
+        "cost_per_million_usd": 462.73664999999994,
+        "savings_pct": 66.15025077151675,
+        "hit_rate": 0.0,
+        "p50_ms": 1119.8885150000397,
+        "p95_ms": 3751.0120356500147,
+        "mean_ms": 1465.4569560157502,
+        "p95_drop_ms": -991.4462183500732,
+        "p95_drop_pct": -35.92761629871688,
+        "accuracy": 0.917,
+        "retention": 0.9841695733834184,
+        "accuracy_diff_pp": -1.4749999999999999,
+        "accuracy_diff_ci95_pp": [
+          -1.9006249999999998,
+          -1.05
+        ]
+      },
+      "gateway_no_cascade": {
+        "cost_per_million_usd": 259.62685,
+        "savings_pct": 81.00797988341525,
+        "hit_rate": 0.75125,
+        "p50_ms": 0.8892539999862947,
+        "p95_ms": 2413.462050600006,
+        "mean_ms": 469.9052853549998,
+        "p95_drop_ms": 346.1037666999355,
+        "p95_drop_pct": 12.541964555807406,
+        "accuracy": 0.92925,
+        "retention": 0.9973168768446472,
+        "accuracy_diff_pp": -0.25,
+        "accuracy_diff_ci95_pp": [
+          -0.6,
+          0.125
+        ]
+      },
+      "gateway": {
+        "cost_per_million_usd": 141.2946375,
+        "savings_pct": 89.6641252714596,
+        "hit_rate": 0.75125,
+        "p50_ms": 1.3398584999890772,
+        "p95_ms": 3340.631812449939,
+        "mean_ms": 422.16850266674925,
+        "p95_drop_ms": -581.0659951499974,
+        "p95_drop_pct": -21.056428207192866,
+        "accuracy": 0.92375,
+        "retention": 0.991414005902871,
+        "accuracy_diff_pp": -0.8,
+        "accuracy_diff_ci95_pp": [
+          -1.275,
+          -0.3493750000000006
+        ]
+      }
+    },
+    "cache_sweep": [
+      {
+        "threshold": 0.7,
+        "hit_rate": 0.821,
+        "precision": 0.988733252131547
+      },
+      {
+        "threshold": 0.75,
+        "hit_rate": 0.8,
+        "precision": 0.99375
+      },
+      {
+        "threshold": 0.8,
+        "hit_rate": 0.7815,
+        "precision": 0.9964811260396673
+      },
+      {
+        "threshold": 0.85,
+        "hit_rate": 0.764,
+        "precision": 0.9977094240837696
+      },
+      {
+        "threshold": 0.9,
+        "hit_rate": 0.74525,
+        "precision": 0.9989936262998994
+      },
+      {
+        "threshold": 0.95,
+        "hit_rate": 0.71475,
+        "precision": 1.0
+      },
+      {
+        "threshold": 0.99,
+        "hit_rate": 0.653,
+        "precision": 1.0
+      }
+    ],
+    "router_sweep": [
+      {
+        "tau": 0.0,
+        "accuracy": 0.7038961038961039,
+        "retention": 0.7731811697574893,
+        "relative_cost": 0.008148148148148146,
+        "shares": {
+          "fast": 1.0,
+          "balanced": 0.0,
+          "frontier": 0.0
+        }
+      },
+      {
+        "tau": 0.5,
+        "accuracy": 0.740909090909091,
+        "retention": 0.8138373751783168,
+        "relative_cost": 0.03554545454545454,
+        "shares": {
+          "fast": 0.8668831168831169,
+          "balanced": 0.11428571428571428,
+          "frontier": 0.01883116883116883
+        }
+      },
+      {
+        "tau": 0.7,
+        "accuracy": 0.8123376623376624,
+        "retention": 0.8922967189728959,
+        "relative_cost": 0.19658513708513708,
+        "shares": {
+          "fast": 0.5055194805194805,
+          "balanced": 0.32987012987012987,
+          "frontier": 0.16461038961038962
+        }
+      },
+      {
+        "tau": 0.8,
+        "accuracy": 0.8753246753246753,
+        "retention": 0.9614835948644792,
+        "relative_cost": 0.4682049062049063,
+        "shares": {
+          "fast": 0.23376623376623376,
+          "balanced": 0.3275974025974026,
+          "frontier": 0.43863636363636366
+        }
+      },
+      {
+        "tau": 0.85,
+        "accuracy": 0.8912337662337663,
+        "retention": 0.9789586305278174,
+        "relative_cost": 0.6750966810966812,
+        "shares": {
+          "fast": 0.11688311688311688,
+          "balanced": 0.22824675324675325,
+          "frontier": 0.6548701298701298
+        }
+      },
+      {
+        "tau": 0.9,
+        "accuracy": 0.9077922077922078,
+        "retention": 0.9971469329529244,
+        "relative_cost": 0.8821123136123138,
+        "shares": {
+          "fast": 0.03344155844155844,
+          "balanced": 0.09253246753246754,
+          "frontier": 0.874025974025974
+        }
+      },
+      {
+        "tau": 0.95,
+        "accuracy": 0.910064935064935,
+        "retention": 0.9996433666191155,
+        "relative_cost": 0.9859050024050027,
+        "shares": {
+          "fast": 0.00551948051948052,
+          "balanced": 0.009415584415584415,
+          "frontier": 0.9850649350649351
+        }
+      },
+      {
+        "tau": 0.99,
+        "accuracy": 0.9103896103896104,
+        "retention": 1.0,
+        "relative_cost": 1.0000000000000002,
+        "shares": {
+          "fast": 0.0,
+          "balanced": 0.0,
+          "frontier": 1.0
+        }
+      },
+      {
+        "tau": 1.01,
+        "accuracy": 0.9103896103896104,
+        "retention": 1.0,
+        "relative_cost": 1.0000000000000002,
+        "shares": {
+          "fast": 0.0,
+          "balanced": 0.0,
+          "frontier": 1.0
+        }
+      }
+    ],
+    "invariants": {
+      "all_requests_answered": true,
+      "cost_matches_metrics_collector": true,
+      "cost_matches_independent_recomputation": true,
+      "baseline_never_uses_cache_or_cheaper_tiers": true,
+      "baseline_cost_equals_baseline_estimate": true,
+      "repeats_always_hit_cache": true,
+      "repeats_of_stored_queries_hit_exact": true,
+      "repeats_checked": 1494,
+      "gateway_not_more_expensive_than_baseline": true,
+      "quality_gate_retention_ge": 0.95,
+      "quality_gate_passed": true,
+      "deterministic_replay": true,
+      "all_passed": true
+    }
+  }
+]

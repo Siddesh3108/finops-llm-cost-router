@@ -1,0 +1,15 @@
+# Fully local and free: models run on your own CPU through Ollama (https://ollama.com). No account, no key.
+#   ollama pull llama3.2:1b      (about 1.3 GB)
+#   ollama pull llama3.2:3b      (about 2 GB)
+#   ollama pull llama3.1:8b      (about 5 GB, needs ~8 GB free RAM; use qwen2.5:3b instead on small machines)
+# `python -m finops_router setup --provider ollama` does this for whatever models you have pulled.
+# Local models answer in seconds, not milliseconds: timeout_s is generous because the first request loads the model.
+cascade: auto
+shortlist_k: 10
+train_sample: 150
+test_sample: 100
+
+tiers:
+  - {name: fast,     profile: fast,     provider: openai_compat, base_url: "http://localhost:11434/v1", api_key_env: "", model: "llama3.2:1b", price_in: 0.05, price_out: 0.20, timeout_s: 300}
+  - {name: balanced, profile: balanced, provider: openai_compat, base_url: "http://localhost:11434/v1", api_key_env: "", model: "llama3.2:3b", price_in: 0.30, price_out: 1.20, timeout_s: 300}
+  - {name: frontier, profile: frontier, provider: openai_compat, base_url: "http://localhost:11434/v1", api_key_env: "", model: "llama3.1:8b", price_in: 2.50, price_out: 10.00, timeout_s: 300}

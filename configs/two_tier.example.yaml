@@ -1,0 +1,9 @@
+# Two SIMULATED tiers for the offline demo (no keys, no real models):
+#   python -m finops_router demo --config configs/two_tier.example.yaml
+tiers:
+  - name: fast
+    price_in: 0.05
+    price_out: 0.20
+  - name: frontier
+    price_in: 2.50
+    price_out: 10.00

@@ -1,0 +1,3 @@
+# Optional upgrades (the project runs without them):
+lightgbm>=4.0      # the router uses LightGBM when importable, else scikit-learn's HistGradientBoosting
+fastembed>=0.3     # ONNX sentence embeddings on CPU (set FINOPS_EMBEDDER=fastembed)
