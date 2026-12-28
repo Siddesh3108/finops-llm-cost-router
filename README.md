@@ -25,14 +25,6 @@ flowchart LR
 
 ---
 
-## Dashboard Preview
-
-> Save your dashboard screenshot as `docs/dashboard.png` and it will render automatically below.
-
-![Semantic FinOps Gateway Dashboard](docs/dashboard.png)
-
----
-
 ## Real-Model Benchmark Results
 
 Benchmarked using real API calls on the `banking77` intent classification dataset (`74` train / `25` held-out test questions answered by both tiers) with shadow pricing:
