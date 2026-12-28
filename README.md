@@ -11,15 +11,16 @@ Instead of sending every prompt to an expensive, slower model, **FinOps LLM Cost
 ```mermaid
 flowchart LR
     U[User / Client App] -->|POST /v1/chat/completions| G[FastAPI Gateway]
-    G --> C{Exact & Semantic Cache\ntfidf_svd · threshold 0.87}
-    C -->|Cache HIT| R1[Instant Response\n$0 cost · ~1-3 ms]
-    C -->|Cache MISS| M[Learned Router\nscikit-learn]
-    M -->|P fast >= threshold| F[Fast Tier\nopenai/gpt-oss-20b via Groq]
-    M -->|Complex / Uncertain| T[Frontier Tier\ngemini-flash-lite-latest via Gemini]
+    G --> C{"Exact & Semantic Cache\ntfidf_svd · threshold 0.87"}
+    C -->|Cache HIT| R1["Instant Response\n$0 cost · ~1-3 ms"]
+    C -->|Cache MISS| M["Learned Router\nscikit-learn"]
+    M -->|P fast >= threshold| F["Fast Tier\nopenai/gpt-oss-20b via Groq"]
+    M -->|Complex / Uncertain| T["Frontier Tier\ngemini-flash-lite-latest via Gemini"]
     F -->|HTTP 429 / Error Failover| T
     F --> S[(Metrics & Cache Store)]
     T --> S
-    S --> D[Live Dashboard\n[http://127.0.0.1:8000/](http://127.0.0.1:8000/)]
+    S --> D["Live Dashboard\n127.0.0.1:8000"]
+
 ```
 
 ---
