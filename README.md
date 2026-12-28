@@ -88,7 +88,7 @@ python -m finops_router serve
 ```python
 from openai import OpenAI
 
-client = OpenAI(base_url="[http://127.0.0.1:8000/v1](http://127.0.0.1:8000/v1)", api_key="anything")
+client = OpenAI(base_url="http://127.0.0.1:8000/v1", api_key="anything")
 response = client.chat.completions.create(
     model="auto",
     messages=[{"role": "user", "content": "How do I activate my new card?"}],
